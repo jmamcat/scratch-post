@@ -24,7 +24,8 @@ the gist first.
   is written down for the owner.
 - **Order agent work by value for cost.** Red CI on the default branch first, then
   limits written down in the product's docs, then gaps a run report carried forward,
-  then hygiene. Anything else goes to the owner as a choice.
+  then hygiene. After that, the agent proposes the next feature from the product's deferred
+  list, with its reason, instead of waiting to be told which; the owner may redirect.
 - **On a budget, pace the work.** One agent, sequentially. One full gate run before each
   push, and the affected scenarios while iterating. Verify slow CI gates on the branch on
   demand, not by pushing again and again.

@@ -4,22 +4,22 @@ The running handoff for whoever picks this repository up next, person or agent. 
 the end of every working turn that changes state: what is true now, what is open, what to do
 first. Keep it short; history lives in git, change folders and run reports.
 
-## Now (2026-10-17, 15:00 UTC, session closed)
+## Now (2026-11-29, local)
 
-- **`main`** is at `c21dce2` (PR #4 squash-merged): Quire 0.1.0 plus every agent item in
-  `sessions/NEXT.md`.
-- **Branch `claude/cloud-credits-github-remote-projects-rtnkko`** carries change 0008
-  (templates and the slash menu), archived and not yet in a PR.
+- **Local `main`** holds Quire 0.1.0, every agent item in `sessions/NEXT.md`, the Windows
+  fix (`3a8514c`) and change 0008 (merge `855bfec`). It is ahead of `origin/main` and not
+  pushed: pushing to the public repository is the owner's call.
+  - Checked on Windows 10, Node 24.18, one Playwright worker: check green, scenarios 142/142.
+- **Change 0008** (templates and the slash menu):
   - Templates: insert at the cursor and new note from a template, with `{{title}}`,
     `{{date}}`, `{{time}}` and formats; properties merge.
   - Slash menu: `/` at the start of a line or after a space; block inserts and commands.
-  - Gates locally: check green, scenarios 142/142, ux passes with the baseline unchanged.
 - **Specs.** 12 capabilities, 94 requirements, 144 scenarios.
-- The branch restarts from `main` for each new piece of work once its PR merges.
 
-- **Branch `fix/windows-portability`** (2026-10-18, off `main`): the gates now run on Windows.
-  Locally on Windows 10, Node 24.18: check green, scenarios 136/136. Behaviour on Linux is
-  unchanged.
+- **The Windows fix** (2026-10-18): the gates run on Windows. Behaviour on Linux is
+  unchanged. On a busy machine some teardowns still fail with EPERM while Windows holds a
+  data folder being deleted (9 of 136 on 2026-11-29 before the merge, 0 on the run after);
+  the scenario steps themselves passed. Rerun, or use `--workers=1`.
   - Server and CLI entry guards compare `pathToFileURL(argv[1])`, not `file://` plus a path.
   - Scenarios and the demo run tsx and vite through `process.execPath` and the package's JS
     entry, since `node_modules/.bin` holds `.cmd` shims there that `spawn()` cannot run.
@@ -40,9 +40,9 @@ first. Keep it short; history lives in git, change folders and run reports.
    target `5adae66`).
 2. **Make the repository private.** The owner will do this. `cloud-files/` includes a
    LinkedIn draft.
-3. **Choose the next features** (`sessions/NEXT.md`, human step 3). Templates and the slash
-   menu are done; the rest of that list waits on the owner.
-4. **PR for 0008.** Not opened yet; the owner asks for it.
+3. **Next features** (`sessions/NEXT.md`, item 3). Templates and the slash menu are done; an
+   agent may propose the next one from that list.
+4. **Push local `main`.** It carries 0008 and the Windows fix; the owner pushes or asks for a PR.
 
 ## Budget
 

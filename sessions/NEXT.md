@@ -14,8 +14,10 @@ These need a person: an account, a device, money, or a decision.
 2. **Make the repository private.**
    - Private repositories get a monthly Actions minute allowance. CI costs about 5 minutes
      per push or PR; the weekly `deploy` plus `ux` run costs about 20.
-3. **Choose the next features.** The agent list below covers gaps and quality only. Pick
-   from the deferred features, and an agent writes the change proposal:
+3. **The next features: an agent may propose them.** When the agent list below is done, an
+   agent picks the deferred feature with the most value for its cost, writes its change
+   proposal and says why it chose it. The owner may redirect at any time; no one waits to
+   be told which:
    - [x] templates and a slash menu (change 0008);
    - note transclusion (`![[note]]` embeds of notes, not files);
    - database views with formulas (Notion and Bases style);
