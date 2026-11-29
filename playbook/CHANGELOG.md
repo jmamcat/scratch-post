@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.11.0 (2026-11-29)
+
+- The session gist is updated before a session hands off, not at the end of every turn
+  (`modules/handoff`).
+- The core loop, run protocol and run-report template no longer ask for usage-ledger rows;
+  `modules/usage` stays available for a project that opts in. Quire turns it off.
+- After gaps and hygiene, an agent proposes the next feature from the deferred list instead
+  of handing the choice to the owner (`modules/handoff`).
+- From a 2026-11-29 audit: the ceremony cost about 40 percent of the build's commits and
+  protected nothing the specs and scenarios do not.
+
 ## 1.10.1 (2026-10-18)
 
 - `bin/check-structure.py` matches module paths in `ARCHITECTURE.md` with `/` separators, so

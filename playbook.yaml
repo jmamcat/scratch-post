@@ -2,11 +2,10 @@
 playbook: playbook
 version: 1
 target: quire
-modules: [specs, scenarios, structure, references, demo, usage, hardening, ux, handoff]
+modules: [specs, scenarios, structure, references, demo, hardening, ux, handoff]
 specs: quire/spec
 changes: quire/changes
 references: references
-usage: usage                  # token and credit ledger (modules/usage)
 scenarios_out: quire/scenarios/.features
 check: pnpm -C quire check
 scenarios: pnpm -C quire scenarios

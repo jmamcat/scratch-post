@@ -41,11 +41,10 @@ and which modules are on. Scripts in `bin/` read it.
 playbook: playbook            # path to this folder (or a git submodule of it)
 version: 1                    # major version of the playbook the project follows
 target: app                   # folder holding the product's code
-modules: [specs, scenarios, structure, references, demo, usage]
+modules: [specs, scenarios, structure, references, demo]
 specs: app/spec               # living specs
 changes: app/changes          # change folders
 references: references        # reference set, if the module is on
-usage: usage                  # usage ledger, if the module is on
 check: make check             # fast static checks: types, lint, structure rules
 scenarios: make scenarios     # the scenario suite
 demo: make demo               # optional

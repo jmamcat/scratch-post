@@ -42,5 +42,5 @@ Python tooling (the playbook scripts) runs through `uv run playbook/bin/<script>
 - Folders under `quire/packages`, `quire/apps/*/src` are capability names from the specs.
 - `references/*/upstream/` are read-only submodules; Joplin is AGPL: study, never copy.
 - No screenshots of closed-source products in git. No model names in code or commits.
-- Update `sessions/GIST.md` at the end of every turn that changes state, and tick
-  `sessions/NEXT.md` items as they ship.
+- Tick `sessions/NEXT.md` items as they ship, and bring `sessions/GIST.md` up to date before
+  a session hands off.

@@ -14,8 +14,8 @@ detail per change; this file is the short list to read before starting.
   in a log file, and wait on the log's last line (`R-PLT-08 gate:`) instead of polling.
 - **Single agent over waves.** Parallel worker packets (0002, 0003) were fast, but merging
   and verifying them cost the coordinator more than the work saved on small changes.
-- **Keep the handoff current.** Update `sessions/GIST.md` at the end of every turn that
-  changes state, so a session that stops when the credit runs out loses nothing.
+- **Keep the handoff current.** Commit finished work as you go, and update `sessions/GIST.md`
+  before the session hands off, so a session that stops when the credit runs out loses nothing.
 
 ## Scenarios and the playbook
 

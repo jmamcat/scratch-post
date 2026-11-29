@@ -1,8 +1,7 @@
 # Session gist
 
-The running handoff for whoever picks this repository up next, person or agent. Update it at
-the end of every working turn that changes state: what is true now, what is open, what to do
-first. Keep it short; history lives in git, change folders and run reports.
+The running handoff for whoever picks this repository up next, person or agent. Update it
+before a session hands off: what is true now, what is open, what to do first. Keep it short; history lives in git, change folders and run reports.
 
 ## Now (2026-11-29, local)
 

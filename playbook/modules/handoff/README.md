@@ -8,7 +8,7 @@ next to the code, plus the working documents a session would otherwise lose.
 
 | File | Holds | Updated |
 | --- | --- | --- |
-| `sessions/GIST.md` | What is true now (branches, versions, gates), open items, how to resume, environment quirks, a dated log | at the end of every turn that changes state |
+| `sessions/GIST.md` | What is true now (branches, versions, gates), open items, how to resume, environment quirks, a dated log | before a session hands off or stops |
 | `sessions/NEXT.md` | What comes next: **human steps** (need an account, a device, money or a decision) and **agent work**, ordered by value for its cost, ticked as it ships with the commit or PR | when an item ships or turns up |
 | a working-documents folder (for example `cloud-files/`) | Prompts sent to workers, coordinator notes, drafts, reports that live outside the repo during a session, plus an environment record (machine, tools, network, access) | before the session's machine goes away |
 
