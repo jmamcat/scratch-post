@@ -40,7 +40,7 @@ def repo_root() -> Path:
 
 def config(root: Path) -> dict[str, str]:
     cfg: dict[str, str] = {}
-    for raw in (root / "playbook.yaml").read_text().splitlines():
+    for raw in (root / "playbook.yaml").read_text(encoding="utf-8").splitlines():
         if ":" in raw and not raw.startswith((" ", "#")):
             k, _, v = raw.partition(":")
             cfg[k.strip()] = v.split("#", 1)[0].strip()
@@ -65,7 +65,7 @@ def parse_delta(path: Path) -> tuple[list[str], dict[str, list[tuple[str, list[s
     head: list[str] = []
     sections: dict[str, list[str]] = {}
     op = None
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         if m := OP_RE.match(line):
             op = m.group(1)
             sections.setdefault(op, [])
@@ -77,7 +77,7 @@ def parse_delta(path: Path) -> tuple[list[str], dict[str, list[tuple[str, list[s
 
 
 def parse_living(path: Path) -> tuple[list[str], list[tuple[str, list[str]]]]:
-    lines = path.read_text().splitlines()
+    lines = path.read_text(encoding="utf-8").splitlines()
     try:
         at = lines.index("## Requirements")
     except ValueError:
@@ -154,7 +154,7 @@ def main() -> None:
         return
     for path, text in writes.items():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8", newline="\n")
     target.parent.mkdir(parents=True, exist_ok=True)
     in_git = subprocess.run(["git", "-C", str(root), "rev-parse"], capture_output=True).returncode == 0
     if in_git:
@@ -166,8 +166,8 @@ def main() -> None:
         shutil.move(str(change), str(target))
     proposal = target / "proposal.md"
     if proposal.exists():
-        text = proposal.read_text()
-        proposal.write_text(re.sub(r"^status: .*$", "status: archived", text, count=1, flags=re.M))
+        text = proposal.read_text(encoding="utf-8")
+        proposal.write_text(re.sub(r"^status: .*$", "status: archived", text, count=1, flags=re.M), encoding="utf-8", newline="\n")
     print(f"archived {change_id} -> {target.relative_to(root)}")
 
 
