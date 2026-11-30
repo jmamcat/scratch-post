@@ -51,7 +51,7 @@ Nothing blocked. Out of scope as listed in the proposal.
 | --- | --- |
 | check | green: no dependency violations (267 modules), structure 0 violations, 1 warning (S8 `workspace.ts`, existing) |
 | render scenarios (`@cap-render`, one worker) | before the renderer change: the 4 new scenarios failed on their assertions, the existing one passed; after: 18 of 18 steps pass, 17 green and 1 teardown EPERM |
-| full scenarios | see the commit that records this report |
+| full scenarios (one worker, machine shared with other builders) | 132 passed, 14 failed: 13 teardown EPERM that pass on a re-run (`--last-failed`: 13 of 14), and R-OPS-05 at p95 562 ms against its 500 ms budget (the push path is untouched by this change) |
 | reading view in a real browser | server run from source with a scratch vault, headless Edge: `Projects/Alpha#Goals` shows only Goals, `Projects/Beta` shows its body, `Loop` shows "Loop body" once with `Embeds` as a link, embedded tasks are disabled and a click leaves `Todo.md` unchanged; no page errors |
 
 ## Playbook friction
