@@ -112,7 +112,7 @@ export class World {
     for (const n of this.nodes.values()) await n.stop();
     await this.cloud?.stop();
     for (const fn of this.cleanups.reverse()) await fn();
-    for (const s of [this.cloud, ...this.nodes.values()]) if (s) rmSync(s.dataDir, { recursive: true, force: true, maxRetries: 5 });
+    for (const s of [this.cloud, ...this.nodes.values()]) if (s) rmSync(s.dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }
 

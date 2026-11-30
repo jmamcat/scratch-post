@@ -1,4 +1,4 @@
-import { type ChildProcess, spawn } from 'node:child_process';
+import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -101,7 +101,9 @@ export class ServerProcess {
         clearTimeout(timer);
         resolve();
       });
-      child.kill('SIGTERM');
+      // On Windows a kill ends only tsx, and its server child keeps the data folder open until it notices.
+      if (process.platform === 'win32' && child.pid) spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+      else child.kill('SIGTERM');
     });
   }
 }
