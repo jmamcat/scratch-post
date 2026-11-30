@@ -1,4 +1,4 @@
-import { extractHeadings, renderMarkdown } from '@quire/render';
+import { findHeading, renderMarkdown } from '@quire/render';
 import { splitFrontmatter } from '@quire/vault';
 import { useMemo } from 'react';
 import { noteHash } from '../shared/router.ts';
@@ -15,19 +15,26 @@ interface Props {
   onToggleTask?: (line: number) => void;
   /** Image source for an embedded vault path (attachments, R-VLT-12). */
   imageSrc?: (path: string) => string;
+  /** Text of a note to show inside its embed, or null to only link (R-RND-03). */
+  embedText?: (path: string) => string | null;
+  /** Path of the note shown, so embeds that loop back to it only link. */
+  path?: string;
 }
 
 /** Reading view: the note rendered with `@quire/render` (raw HTML escaped, R-RND-06). */
-export function Reader({ text, resolve, onInternalLink, onTag, className, label, onToggleTask, imageSrc }: Props) {
+export function Reader({ text, resolve, onInternalLink, onTag, className, label, onToggleTask, imageSrc, embedText, path }: Props) {
   const html = useMemo(() => {
     const out = renderMarkdown(text, {
       resolve: (t) => (t === '' ? null : resolve(t)),
       href: (p, h) => noteHash(p, h),
       ...(imageSrc ? { imageSrc } : {}),
+      ...(embedText ? { embedText } : {}),
+      ...(path ? { path } : {}),
     });
-    // The renderer disables checkboxes; enable them only where a toggle can be written back.
-    return onToggleTask ? out.replace(/(<input type="checkbox" class="task-list-item-checkbox"[^>]*?) disabled>/g, '$1>') : out;
-  }, [text, resolve, onToggleTask, imageSrc]);
+    // The renderer disables checkboxes; enable them only where a toggle can be written back,
+    // which excludes embedded tasks (they carry no line of this note).
+    return onToggleTask ? out.replace(/(<input type="checkbox" class="task-list-item-checkbox" data-line="\d+"[^>]*?) disabled>/g, '$1>') : out;
+  }, [text, resolve, onToggleTask, imageSrc, embedText, path]);
   const props = useMemo(() => Object.entries(splitFrontmatter(text).data ?? {}), [text]);
   return (
     <div
@@ -83,7 +90,5 @@ export function Reader({ text, resolve, onInternalLink, onTag, className, label,
 
 /** The renderer's anchor id for a heading named in a link subpath. */
 export function headingSlug(text: string, heading: string): string | null {
-  const want = heading.trim().toLowerCase();
-  const h = extractHeadings(text).find((x) => x.text.toLowerCase() === want || x.slug === heading);
-  return h ? h.slug : null;
+  return findHeading(text, heading)?.slug ?? null;
 }

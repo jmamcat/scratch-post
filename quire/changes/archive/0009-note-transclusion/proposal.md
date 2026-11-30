@@ -1,7 +1,7 @@
 ---
 id: 0009-note-transclusion
 play: add-feature
-status: active
+status: archived
 created: 2026-11-30
 references: [obsidian]
 capabilities: [render]

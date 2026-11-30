@@ -3,7 +3,7 @@
 The running handoff for whoever picks this repository up next, person or agent. Update it
 before a session hands off: what is true now, what is open, what to do first. Keep it short; history lives in git, change folders and run reports.
 
-## Now (2026-11-29, local)
+## Now (2026-11-30, local)
 
 - **Local `main`** holds Quire 0.1.0, every agent item in `sessions/NEXT.md`, the Windows
   fix (`3a8514c`) and change 0008 (merge `855bfec`). It is ahead of `origin/main` and not
@@ -13,7 +13,10 @@ before a session hands off: what is true now, what is open, what to do first. Ke
   - Templates: insert at the cursor and new note from a template, with `{{title}}`,
     `{{date}}`, `{{time}}` and formats; properties merge.
   - Slash menu: `/` at the start of a line or after a space; block inserts and commands.
-- **Specs.** 12 capabilities, 94 requirements, 144 scenarios.
+- **Change 0009** (note transclusion, 2026-11-30): `![[note]]` alone on its line shows the
+  note, `![[note#Heading]]` its section; loops and a fourth level fall back to the link.
+  Not pushed, like the rest of local `main`.
+- **Specs.** 12 capabilities, 94 requirements, 148 scenarios.
 
 - **The Windows fix** (2026-10-18): the gates run on Windows. Behaviour on Linux is
   unchanged. On a busy machine some teardowns still fail with EPERM while Windows holds a
@@ -63,7 +66,7 @@ playbook/bin/gate.sh deploy   # needs Docker
 playbook/bin/gate.sh ux       # about 10 minutes
 ```
 
-Read `AGENTS.md`, `sessions/LEARNINGS.md`, then `playbook/README.md`. The next change number is 0009.
+Read `AGENTS.md`, `sessions/LEARNINGS.md`, then `playbook/README.md`. The next change number is 0010.
 
 ## Environment quirks (cloud agent containers)
 
@@ -93,3 +96,4 @@ Read `AGENTS.md`, `sessions/LEARNINGS.md`, then `playbook/README.md`. The next c
 | 2026-10-17 | `sessions/LEARNINGS.md`; session closed with everything pushed |
 | 2026-10-18 | `sessions/LOCAL-HANDOFF.md`: copiable prompt to move the project into the local workspace |
 | 2026-10-18 | Cloned into a local Windows workspace; `fix/windows-portability` makes check and scenarios pass there |
+| 2026-11-30 | Change 0009 (note transclusion); scenario teardown ends the server tree on Windows; archive script keeps LF |

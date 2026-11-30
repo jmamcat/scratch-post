@@ -143,6 +143,30 @@ export interface Heading {
   slug: string;
 }
 
+/** Index of the heading a link subpath names (`Heading`, `A#B` or a slug), or -1. */
+function headingIndex(all: Heading[], subpath: string): number {
+  const name = subpath.split('#').pop() ?? subpath;
+  const want = name.trim().toLowerCase();
+  return all.findIndex((h) => h.text.toLowerCase() === want || h.slug === name);
+}
+
+/** The heading a link subpath names, or null. */
+export function findHeading(text: string, subpath: string): Heading | null {
+  const all = extractHeadings(text);
+  return all[headingIndex(all, subpath)] ?? null;
+}
+
+/** That heading's section: its line up to the next heading of the same or a higher level, or null. */
+export function headingSection(text: string, subpath: string): string | null {
+  const all = extractHeadings(text);
+  const i = headingIndex(all, subpath);
+  if (i < 0) return null;
+  const start = all[i]!;
+  const end = all.slice(i + 1).find((h) => h.level <= start.level);
+  const lines = text.split('\n');
+  return lines.slice(start.line, end ? end.line : lines.length).join('\n');
+}
+
 /** Headings in document order, for the outline (R-NAV-06). */
 export function extractHeadings(text: string): Heading[] {
   const { tokens, lineOffset } = parse(text);

@@ -70,6 +70,16 @@ Then('the reading view on {string} shows the text {string}', async ({ world }, d
   await expect(app(world, d).reader()).toContainText(body);
 });
 
+Then('the reading view on {string} shows the text {string} once', async ({ world }, d: string, body: string) => {
+  const reader = app(world, d).reader();
+  await expect(reader).toContainText(body);
+  expect((await reader.innerText()).split(body).length - 1).toBe(1);
+});
+
+Then('the reading view on {string} shows a read-only task {string}', async ({ world }, d: string, label: string) => {
+  await expect(app(world, d).reader().locator('li', { hasText: label }).getByRole('checkbox')).toBeDisabled();
+});
+
 Then('the reading view on {string} does not show {string}', async ({ world }, d: string, body: string) => {
   await expect(app(world, d).reader()).not.toContainText(body);
 });

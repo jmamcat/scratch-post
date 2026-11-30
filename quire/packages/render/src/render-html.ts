@@ -3,6 +3,7 @@
  */
 import type { Options, RendererRule } from 'markdown-it';
 import { splitFrontmatter } from '@quire/vault';
+import { headingSection } from './extract.ts';
 import { md, type CalloutMeta, type WikiMeta } from './parser.ts';
 import { withoutComments } from './source-ranges.ts';
 import { calloutBase, decodeHref, slugify, IMAGE_EXTENSIONS, impliedPath, isVaultHref, knownExtension } from './syntax.ts';
@@ -20,12 +21,21 @@ export interface RenderOptions {
   tagHref?: (tag: string) => string;
   /** URL for an embedded image at a vault path. Default `encodeURI(path)`. */
   imageSrc?: (path: string) => string;
+  /** Text of a note to show inside its embed, or null to only link. Default: always null. */
+  embedText?: (path: string) => string | null;
+  /** Vault path of the note being rendered, so an embed of it (directly or in a loop) only links. */
+  path?: string;
 }
 
 interface Env {
   quire: Required<RenderOptions>;
-  lineOffset: number;
+  /** Line of the note's text where the body starts; null inside an embed, whose lines are another note's. */
+  lineOffset: number | null;
+  /** Notes being shown around this point, outermost first. */
+  embeds: readonly string[];
 }
+
+const MAX_EMBED_DEPTH = 3;
 
 const esc = md.utils.escapeHtml;
 
@@ -34,6 +44,8 @@ const defaults: Required<RenderOptions> = {
   href: (path, heading) => '#/' + encodeURI(path) + (heading ? '#' + encodeURIComponent(heading) : ''),
   tagHref: (tag) => '#/tag/' + tag,
   imageSrc: (path) => encodeURI(path),
+  embedText: () => null,
+  path: '',
 };
 
 type AttrValue = string | true | false | undefined;
@@ -113,16 +125,26 @@ rules['wikilink'] = (tokens, idx, _opts, env: Env) => {
     const alt = size ? m.target : (m.alias ?? m.target);
     return imgHtml(env.quire.imageSrc(t.path), alt, size, t.resolved ? 'embed-image' : 'embed-image unresolved');
   }
-  // Note (and other file) embeds link to the target; full transclusion is deferred.
-  const kind = !ext || ext === 'md' ? 'embed' : 'embed embed-file';
+  const note = !ext || ext === 'md';
+  const link = linkHtml(env, t, m.alias ?? written);
+  const body = note && m.block_ && t.resolved && !m.block ? transclude(env, t.path, m.heading) : null;
   const tag = m.block_ ? 'div' : 'span';
-  const cls = kind + (t.resolved ? '' : ' unresolved');
+  const cls = (note ? 'embed' : 'embed embed-file') + (body !== null ? ' embed-note' : '') + (t.resolved ? '' : ' unresolved');
+  const inner = body === null ? link : `<div class="embed-title">${link}</div>\n<div class="embed-content">\n${body}</div>`;
   return `<${tag}${attrs([
     ['class', cls],
     ['data-path', t.path],
     ['data-subpath', t.sub],
-  ])}>${linkHtml(env, t, m.alias ?? written)}</${tag}>${m.block_ ? '\n' : ''}`;
+  ])}>${inner}</${tag}>${m.block_ ? '\n' : ''}`;
 };
+
+/** The embedded note (or one heading's section) as HTML, or null where the embed only links. */
+function transclude(env: Env, path: string, heading: string | undefined): string | null {
+  if (path === env.quire.path || env.embeds.includes(path) || env.embeds.length >= MAX_EMBED_DEPTH) return null;
+  const text = env.quire.embedText(path);
+  const part = text === null || heading === undefined ? text : headingSection(text, heading);
+  return part === null ? null : renderBody(part, env.quire, [...env.embeds, path]);
+}
 
 rules['tag'] = (tokens, idx, _opts, env: Env) => {
   const tag = tokens[idx]!.content;
@@ -158,7 +180,7 @@ rules['list_item_open'] = (tokens, idx, opts, env: Env, self) => {
   const box = `<input${attrs([
     ['type', 'checkbox'],
     ['class', 'task-list-item-checkbox'],
-    ['data-line', t.map ? String(t.map[0] + env.lineOffset) : undefined],
+    ['data-line', t.map && env.lineOffset !== null ? String(t.map[0] + env.lineOffset) : undefined],
     ['checked', task !== ' '],
     ['disabled', true],
   ])}>`;
@@ -219,10 +241,14 @@ rules['image'] = (tokens, idx, opts: Options, env: Env, self) => {
  * `splitFrontmatter`), `%%comments%%` are removed and raw HTML is escaped.
  */
 export function renderMarkdown(text: string, opts: RenderOptions = {}): string {
+  return renderBody(text, { ...defaults, ...stripUndefined(opts) }, []);
+}
+
+function renderBody(text: string, quire: Required<RenderOptions>, embeds: readonly string[]): string {
   const fm = splitFrontmatter(text);
   let lineOffset = 0;
   for (let i = 0; i < fm.bodyStart; i++) if (text.charCodeAt(i) === 10) lineOffset++;
-  const env: Env = { quire: { ...defaults, ...stripUndefined(opts) }, lineOffset };
+  const env: Env = { quire, lineOffset: embeds.length ? null : lineOffset, embeds };
   return md.render(withoutComments(fm.body), env);
 }
 

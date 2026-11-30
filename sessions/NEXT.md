@@ -19,7 +19,7 @@ These need a person: an account, a device, money, or a decision.
    proposal and says why it chose it. The owner may redirect at any time; no one waits to
    be told which:
    - [x] templates and a slash menu (change 0008);
-   - note transclusion (`![[note]]` embeds of notes, not files);
+   - [x] note transclusion (change 0009; block embeds `#^id` still link);
    - database views with formulas (Notion and Bases style);
    - Canvas;
    - end-to-end encryption;

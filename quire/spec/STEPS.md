@@ -85,9 +85,9 @@ with its own local store; on `@ui` scenarios it is a browser running the web app
 | `the reading view on "d" shows a link "label" to "p"` / `... an unresolved link "label"` | wikilinks |
 | `the reading view on "d" shows an image "src"` / `... an embed of "p"` | embeds |
 | `the reading view on "d" shows a collapsed callout titled "t"` / `... an expanded callout titled "t"` | callouts |
-| `the reading view on "d" shows a checked task "t"` / `... an unchecked task "t"` | task lists |
+| `the reading view on "d" shows a checked task "t"` / `... an unchecked task "t"` / `... a read-only task "t"` | task lists |
 | `the reading view on "d" shows highlighted "t"` / `... the tag "t"` / `... a footnote` | inline extensions |
-| `the reading view on "d" shows the text "t"` / `... does not show "t"` | plain text |
+| `the reading view on "d" shows the text "t"` / `... the text "t" once` / `... does not show "t"` | plain text |
 | `the backlinks pane on "d" lists "p"` / `the outline on "d" lists "h"` | right pane |
 | `the properties pane on "d" shows "key" as "value"` | front matter |
 | `"d" searches for "q"` / `the search results on "d" list "p" first` | search |

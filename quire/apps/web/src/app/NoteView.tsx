@@ -44,6 +44,7 @@ export default function NoteView(p: Props) {
   runCommand.current = p.runCommand;
   const extensions = useMemo(() => [attachments.editorExtension(() => pathNow.current), slashMenu((id) => runCommand.current(id))], [attachments]);
   const resolve = useCallback((t: string) => ws.links.resolve(t, path), [ws, path, p.paths]);
+  const embedText = useCallback((target: string) => ws.read(target) ?? null, [ws, p.paths]);
   return (
     <div className="view-content">
       {p.conflict && <NoteBanner conflict={p.conflict} onReview={p.onReview} />}
@@ -71,6 +72,8 @@ export default function NoteView(p: Props) {
             onTag={p.onTag}
             onToggleTask={(line) => p.onEditText(path, toggleTask(text, line))}
             imageSrc={attachments.imageSrc}
+            embedText={embedText}
+            path={path}
           />
         </div>
       )}

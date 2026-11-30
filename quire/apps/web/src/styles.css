@@ -661,6 +661,15 @@ kbd {
   padding: 4px 12px;
   margin: 8px 0;
 }
+.markdown .embed-title {
+  font-size: 0.85em;
+}
+.markdown .embed-content > :first-child {
+  margin-top: 4px;
+}
+.markdown .embed-content > :last-child {
+  margin-bottom: 0;
+}
 .callout {
   margin: 1em 0;
   padding: 10px 14px;
