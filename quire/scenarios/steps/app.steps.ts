@@ -76,6 +76,19 @@ Then('the reading view on {string} shows the text {string} once', async ({ world
   expect((await reader.innerText()).split(body).length - 1).toBe(1);
 });
 
+Then('a jump to the heading {string} on {string} reaches the note\'s own heading', async ({ world }, heading: string, d: string) => {
+  const reader = app(world, d).reader();
+  await expect(reader).toContainText(heading);
+  // Heading links and the outline jump by id, so the id must lead back to the note's own heading.
+  const reached = await reader.evaluate((root, text) => {
+    const own = [...root.querySelectorAll('h1, h2, h3, h4, h5, h6')].filter(
+      (h) => h.textContent?.trim() === text && !h.closest('.embed-content'),
+    );
+    return own.length === 1 && document.getElementById(own[0]!.id) === own[0];
+  }, heading);
+  expect(reached).toBe(true);
+});
+
 Then('the reading view on {string} shows a read-only task {string}', async ({ world }, d: string, label: string) => {
   await expect(app(world, d).reader().locator('li', { hasText: label }).getByRole('checkbox')).toBeDisabled();
 });

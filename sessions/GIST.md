@@ -15,8 +15,10 @@ before a session hands off: what is true now, what is open, what to do first. Ke
   - Slash menu: `/` at the start of a line or after a space; block inserts and commands.
 - **Change 0009** (note transclusion, 2026-11-30): `![[note]]` alone on its line shows the
   note, `![[note#Heading]]` its section; loops and a fourth level fall back to the link.
-  Not pushed, like the rest of local `main`.
-- **Specs.** 12 capabilities, 94 requirements, 148 scenarios.
+  Change 0010 (2026-12-01) makes that line-level (`![[a]]` and `![[b]]` on consecutive lines
+  each show) and gives headings inside an embed ids of their own. Not pushed, like the rest of
+  local `main`.
+- **Specs.** 12 capabilities, 94 requirements, 151 scenarios.
 
 - **The Windows fix** (2026-10-18): the gates run on Windows. Behaviour on Linux is
   unchanged. On a busy machine some teardowns still fail with EPERM while Windows holds a
@@ -66,7 +68,7 @@ playbook/bin/gate.sh deploy   # needs Docker
 playbook/bin/gate.sh ux       # about 10 minutes
 ```
 
-Read `AGENTS.md`, `sessions/LEARNINGS.md`, then `playbook/README.md`. The next change number is 0010.
+Read `AGENTS.md`, `sessions/LEARNINGS.md`, then `playbook/README.md`. The next change number is 0011.
 
 ## Environment quirks (cloud agent containers)
 
@@ -97,3 +99,4 @@ Read `AGENTS.md`, `sessions/LEARNINGS.md`, then `playbook/README.md`. The next c
 | 2026-10-18 | `sessions/LOCAL-HANDOFF.md`: copiable prompt to move the project into the local workspace |
 | 2026-10-18 | Cloned into a local Windows workspace; `fix/windows-portability` makes check and scenarios pass there |
 | 2026-11-30 | Change 0009 (note transclusion); scenario teardown ends the server tree on Windows; archive script keeps LF |
+| 2026-12-01 | Change 0010 (line-level embeds, heading ids inside embeds), from an independent grader's findings |

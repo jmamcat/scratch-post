@@ -88,6 +88,7 @@ with its own local store; on `@ui` scenarios it is a browser running the web app
 | `the reading view on "d" shows a checked task "t"` / `... an unchecked task "t"` / `... a read-only task "t"` | task lists |
 | `the reading view on "d" shows highlighted "t"` / `... the tag "t"` / `... a footnote` | inline extensions |
 | `the reading view on "d" shows the text "t"` / `... the text "t" once` / `... does not show "t"` | plain text |
+| `a jump to the heading "h" on "d" reaches the note's own heading` | heading ids (the id leads to the heading outside any embed) |
 | `the backlinks pane on "d" lists "p"` / `the outline on "d" lists "h"` | right pane |
 | `the properties pane on "d" shows "key" as "value"` | front matter |
 | `"d" searches for "q"` / `the search results on "d" list "p" first` | search |

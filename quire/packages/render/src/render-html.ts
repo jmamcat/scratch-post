@@ -4,7 +4,7 @@
 import type { Options, RendererRule } from 'markdown-it';
 import { splitFrontmatter } from '@quire/vault';
 import { headingSection } from './extract.ts';
-import { md, type CalloutMeta, type WikiMeta } from './parser.ts';
+import { md, type CalloutMeta, type ParseEnv, type WikiMeta } from './parser.ts';
 import { withoutComments } from './source-ranges.ts';
 import { calloutBase, decodeHref, slugify, IMAGE_EXTENSIONS, impliedPath, isVaultHref, knownExtension } from './syntax.ts';
 
@@ -27,12 +27,14 @@ export interface RenderOptions {
   path?: string;
 }
 
-interface Env {
+interface Env extends ParseEnv {
   quire: Required<RenderOptions>;
   /** Line of the note's text where the body starts; null inside an embed, whose lines are another note's. */
   lineOffset: number | null;
   /** Notes being shown around this point, outermost first. */
   embeds: readonly string[];
+  /** Embeds shown so far in the whole document, which numbers their id prefixes. */
+  shown: { count: number };
 }
 
 const MAX_EMBED_DEPTH = 3;
@@ -143,7 +145,9 @@ function transclude(env: Env, path: string, heading: string | undefined): string
   if (path === env.quire.path || env.embeds.includes(path) || env.embeds.length >= MAX_EMBED_DEPTH) return null;
   const text = env.quire.embedText(path);
   const part = text === null || heading === undefined ? text : headingSection(text, heading);
-  return part === null ? null : renderBody(part, env.quire, [...env.embeds, path]);
+  if (part === null) return null;
+  const idPrefix = `embed-${++env.shown.count}-`;
+  return renderBody(part, { quire: env.quire, embeds: [...env.embeds, path], shown: env.shown, idPrefix });
 }
 
 rules['tag'] = (tokens, idx, _opts, env: Env) => {
@@ -241,15 +245,15 @@ rules['image'] = (tokens, idx, opts: Options, env: Env, self) => {
  * `splitFrontmatter`), `%%comments%%` are removed and raw HTML is escaped.
  */
 export function renderMarkdown(text: string, opts: RenderOptions = {}): string {
-  return renderBody(text, { ...defaults, ...stripUndefined(opts) }, []);
+  return renderBody(text, { quire: { ...defaults, ...stripUndefined(opts) }, embeds: [], shown: { count: 0 } });
 }
 
-function renderBody(text: string, quire: Required<RenderOptions>, embeds: readonly string[]): string {
+/** Renders a note body; inside an embed (`idPrefix` set) its lines and ids are not the host's. */
+function renderBody(text: string, env: Omit<Env, 'lineOffset'>): string {
   const fm = splitFrontmatter(text);
   let lineOffset = 0;
   for (let i = 0; i < fm.bodyStart; i++) if (text.charCodeAt(i) === 10) lineOffset++;
-  const env: Env = { quire, lineOffset: embeds.length ? null : lineOffset, embeds };
-  return md.render(withoutComments(fm.body), env);
+  return md.render(withoutComments(fm.body), { ...env, lineOffset: env.idPrefix ? null : lineOffset });
 }
 
 function stripUndefined(o: RenderOptions): RenderOptions {

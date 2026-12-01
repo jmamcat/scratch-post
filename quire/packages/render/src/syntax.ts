@@ -9,6 +9,12 @@ export interface WikiParts {
   block?: string;
 }
 
+export interface WikiMeta extends WikiParts {
+  embed: boolean;
+  /** True for a note embed standing alone on its line (rendered as a block). */
+  block_?: boolean;
+}
+
 /**
  * Parses the inside of `[[...]]`: `target#heading|alias` or `target#^block|alias`.
  * The alias starts at the first `|` (a `\|`, as written in table cells, also counts).

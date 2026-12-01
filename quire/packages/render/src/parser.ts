@@ -8,17 +8,23 @@ import MarkdownIt from 'markdown-it';
 import type { StateCore, StateInline, Token } from 'markdown-it';
 import footnote from 'markdown-it-footnote';
 import mark from 'markdown-it-mark';
-import { cleanTag, IMAGE_EXTENSIONS, knownExtension, parseWikiInner, slugify, tagPattern, type WikiParts } from './syntax.ts';
+import { embedRuns, splitParagraph } from './line-embeds.ts';
+import { cleanTag, parseWikiInner, slugify, tagPattern, type WikiMeta } from './syntax.ts';
 
-export interface WikiMeta extends WikiParts {
-  embed: boolean;
-  /** True for a note embed standing alone in its paragraph (rendered as a block). */
-  block_?: boolean;
-}
+export type { WikiMeta } from './syntax.ts';
 
 export interface CalloutMeta {
   type: string;
   fold: '' | '+' | '-';
+}
+
+/** What parsing reads from the render env: an embedded note's ids carry a prefix, so they never take the host's. */
+export interface ParseEnv {
+  idPrefix?: string;
+}
+
+function idPrefix(state: StateCore): string {
+  return (state.env as ParseEnv | undefined)?.idPrefix ?? '';
 }
 
 const md: MarkdownIt = new MarkdownIt({ html: false, linkify: true, breaks: true, typographer: false });
@@ -152,7 +158,7 @@ function blocks(state: StateCore): void {
         if (pClose) pClose.hidden = true;
       } else {
         const holder = pOpen.hidden && tokens[i - 2]?.type === 'list_item_open' ? tokens[i - 2]! : pOpen;
-        holder.attrSet('id', '^' + id);
+        holder.attrSet('id', idPrefix(state) + '^' + id);
         holder.attrSet('data-block', id);
       }
     }
@@ -242,11 +248,6 @@ export function inlineText(children: readonly Token[] | null): string {
   return s;
 }
 
-function isImage(target: string): boolean {
-  const ext = knownExtension(target);
-  return ext !== null && IMAGE_EXTENSIONS.has(ext);
-}
-
 function afterInline(state: StateCore): void {
   const tokens = state.tokens;
   const seen = new Map<string, number>();
@@ -254,24 +255,22 @@ function afterInline(state: StateCore): void {
     const t = tokens[i]!;
     if (t.type !== 'inline' || !t.children) continue;
     t.children = splitTags(state, t.children);
-
-    // A note embed alone in its paragraph renders as a block, not inside <p>.
-    const visible = t.children.filter((c) => !(c.type === 'text' && c.content.trim() === '') && c.type !== 'softbreak');
-    const only = visible.length === 1 ? visible[0] : undefined;
     const before = tokens[i - 1];
-    const onlyMeta = only?.type === 'wikilink' ? (only.meta as WikiMeta) : null;
-    if (onlyMeta?.embed && !isImage(onlyMeta.target) && before?.type === 'paragraph_open') {
-      onlyMeta.block_ = true;
-      before.hidden = true;
-      const after = tokens[i + 1];
-      if (after) after.hidden = true;
+
+    // A note embed alone on its line renders as a block, so its paragraph splits around it.
+    const runs = before?.type === 'paragraph_open' ? embedRuns(t.children) : null;
+    if (runs) {
+      const split = splitParagraph(state, before!, t, runs);
+      tokens.splice(i - 1, 3, ...split);
+      i += split.length - 2;
+      continue;
     }
 
     if (before?.type === 'heading_open') {
       const base = slugify(inlineText(t.children)) || 'heading';
       const n = seen.get(base) ?? 0;
       seen.set(base, n + 1);
-      before.attrSet('id', n === 0 ? base : `${base}-${n}`);
+      before.attrSet('id', idPrefix(state) + (n === 0 ? base : `${base}-${n}`));
     }
   }
 }
