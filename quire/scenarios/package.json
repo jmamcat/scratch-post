@@ -19,7 +19,7 @@
     "@quire/navigate": "workspace:*",
     "@quire/render": "workspace:*",
     "@quire/sync": "workspace:*",
-    "ws": "^8.18.0",
+    "ws": "^8.23.0",
     "y-websocket": "^3.0.0",
     "yjs": "^13.6.27"
   },
